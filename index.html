@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Calendar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="season-mark"></div>
+  <h1>My Calendar</h1>
+
+  <div id="today-widget">
+    <button id="btn-events" title="Events">🔎📅</button>
+    <div id="w-controls">
+      <button id="btn-settings" title="Settings">⚙️</button>
+    </div>
+    <div id="w-time">--:--</div>
+    <div id="w-date"></div>
+    <div id="w-custom-row">
+      <span id="w-custom"></span>
+      <button id="btn-info" title="Month info">i</button>
+    </div>
+    <div id="w-moon"></div>
+    <div id="w-weather">Loading weather...</div>
+    <div id="w-weather2"></div>
+  </div>
+
+  <div id="nav">
+    <button id="prev">&lt;</button>
+    <div>
+      <strong id="month-title"></strong>
+      <small id="month-custom"></small>
+      <small id="month-meaning"></small>
+    </div>
+    <button id="next">&gt;</button>
+  </div>
+  <div id="grid"></div>
+
+  <!-- EVENTS POP-UP -->
+  <div id="event-panel" class="pop">
+    <button onclick="closePop('event-panel')">✕ Close</button>
+    <h3 id="event-heading">Tap a day to add an event</h3>
+    <label>Choose a date <input type="date" id="event-date"></label>
+    <input id="event-search" type="text" placeholder="Search all events">
+    <div id="search-results"></div>
+    <div id="event-list"></div>
+    <div id="shared-buttons" style="display:none">
+      <button id="btn-edit">Edit</button>
+      <button id="btn-delete">Delete</button>
+    </div>
+
+    <div id="event-form" style="display:none">
+      <input id="event-title" type="text" placeholder="Event title">
+      <input id="event-time" type="time">
+      <textarea id="event-note" placeholder="Note (optional)"></textarea>
+      <label>Remind me
+        <select id="event-remind">
+          <option value="">No reminder</option>
+          <option value="0">At event time</option>
+          <option value="10">10 minutes before</option>
+          <option value="30">30 minutes before</option>
+          <option value="60">1 hour before</option>
+        </select>
+      </label>
+      <button id="btn-add-event">Add event</button>
+      <button id="btn-save-edit" style="display:none">Save changes</button>
+    </div>
+  </div>
+
+  <!-- MAIN SETTINGS BOX -->
+  <div id="settings-popup" class="pop">
+    <h3>⚙️ Settings</h3>
+    <button class="open-btn" onclick="openSub('settings-popup','time-popup')">🕒 Time and date</button>
+    <button class="open-btn" onclick="openSub('settings-popup','places-popup')">📍 Places</button>
+    <div class="msg"></div>
+    <button id="btn-close-settings">Close</button>
+  </div>
+
+  <!-- TIME AND DATE BOX -->
+  <div id="time-popup" class="pop">
+    <h3>🕒 Time and date</h3>
+    <label>Time format
+      <select id="set-hour">
+        <option value="24">24-hour</option>
+        <option value="12">12-hour</option>
+      </select>
+    </label>
+    <label>Date format
+      <select id="set-date-format">
+        <option value="long">28 November 2026</option>
+        <option value="short">28/11/2026</option>
+      </select>
+    </label>
+    <label>Time zone
+      <select id="set-tz-mode">
+        <option value="auto">Automatic (this device)</option>
+        <option value="manual">Manual (choose below)</option>
+      </select>
+    </label>
+    <label>Choose a time zone
+      <select id="set-tz">
+        <option value="Africa/Johannesburg">South Africa</option>
+        <option value="Europe/London">United Kingdom</option>
+        <option value="America/New_York">US Eastern</option>
+        <option value="Europe/Paris">Central Europe</option>
+        <option value="Asia/Dubai">Gulf (UAE)</option>
+      </select>
+    </label>
+    <label>Clock source
+      <select id="set-clock-mode">
+        <option value="auto">Device clock (automatic)</option>
+        <option value="manual">Set my own date and time</option>
+      </select>
+    </label>
+    <label>My date <input type="date" id="set-manual-date"></label>
+    <label>My time <input type="time" id="set-manual-time"></label>
+    <label>Holidays for
+      <select id="set-holiday-country">
+        <option value="ZA">South Africa</option>
+        <option value="GB">United Kingdom</option>
+        <option value="US">United States</option>
+      </select>
+    </label>
+    <div class="set-buttons">
+      <button id="btn-save-time">Save</button>
+      <button id="btn-reset-time" class="btn-alt">Reset</button>
+    </div>
+    <div class="msg"></div>
+    <button class="btn-alt" onclick="openSub('time-popup','settings-popup')">Back</button>
+  </div>
+
+  <!-- PLACES BOX -->
+  <div id="places-popup" class="pop">
+    <h3>📍 Places</h3>
+    <div class="set-buttons">
+      <button id="btn-local">📍 My location</button>
+      <button id="btn-set-default-gps">Set my location as default</button>
+      <button id="btn-home">🏠 Home</button>
+      <button id="btn-save-home">Save as home</button>
+      <button id="btn-clear-home" class="btn-alt">Clear home</button>
+    </div>
+    <div id="search-row">
+      <input id="city-input" type="text" placeholder="Search a city">
+      <button id="btn-search">Search</button>
+    </div>
+    <label>Second city (type a name)
+      <input id="city2-input" type="text" placeholder="e.g. London">
+    </label>
+    <div class="set-buttons">
+      <button id="btn-add-city2">Add second city</button>
+      <button id="btn-city2-gps">Use my location as second city</button>
+      <button id="btn-remove-city2" class="btn-alt">Remove second city</button>
+    </div>
+    <div class="set-buttons">
+      <button id="btn-save-places">Save</button>
+      <button id="btn-reset-places" class="btn-alt">Reset</button>
+    </div>
+    <div class="msg"></div>
+    <button class="btn-alt" onclick="openSub('places-popup','settings-popup')">Back</button>
+  </div>
+
+  <!-- MONTH MEANING AND DAY QUICK VIEW -->
+  <div id="meaning-popup" class="pop"></div>
+  <div id="quick-popup" class="pop"></div>
+
+  <script>
+    function openSub(hide, show) {
+      document.getElementById(hide).style.display = "none";
+      document.getElementById(show).style.display = "block";
+    }
+    function closePop(id) {
+      document.getElementById(id).style.display = "none";
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
