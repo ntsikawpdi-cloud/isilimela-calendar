@@ -485,6 +485,43 @@ document.getElementById("btn-delete").onclick = function () {
   selectedEventId = null;
 };
 
+function startEdit(ev) {
+  editingId = ev.id;
+  document.getElementById("event-title").value = ev.title;
+  document.getElementById("event-time").value = ev.time;
+  document.getElementById("event-note").value = ev.note;
+  document.getElementById("event-remind").value = ev.remind;
+  document.getElementById("event-form").style.display = "block";
+  document.getElementById("btn-add-event").style.display = "none";
+  document.getElementById("btn-save-edit").style.display = "inline-block";
+}
+
+function cancelEdit() {
+  editingId = null;
+  document.getElementById("event-title").value = "";
+  document.getElementById("event-time").value = "";
+  document.getElementById("event-note").value = "";
+  document.getElementById("event-remind").value = "";
+  document.getElementById("btn-add-event").style.display = "inline-block";
+  document.getElementById("btn-save-edit").style.display = "none";
+}
+
+function addEvent() {
+  if (!selectedKey) { alert("Choose a date first."); return; }
+  const title = document.getElementById("event-title").value.trim();
+  const time = document.getElementById("event-time").value;
+  const note = document.getElementById("event-note").value.trim();
+  const remind = document.getElementById("event-remind").value;
+  if (title === "") { alert("Please type a title for the event."); return; }
+  if (remind !== "" && time === "") { alert("Pick a time if you want a reminder."); return; }
+  if (!events[selectedKey]) events[selectedKey] = [];
+  events[selectedKey].push({ id: Date.now(), title: title, time: time, note: note, remind: remind, notified: false });
+  saveEvents(events);
+  cancelEdit();
+  showEvents();
+  drawMonth();
+}
+
 function saveEdit() {
   if (!selectedKey || editingId === null) return;
   const title = document.getElementById("event-title").value.trim();
@@ -630,8 +667,8 @@ function drawMonth() {
     h.className = "head";
     h.innerHTML = dayNames[i] + "<small>" + customDays[i] + "</small>";
     grid.appendChild(h);
-  }
-
+   }
+    
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
