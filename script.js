@@ -485,6 +485,256 @@ document.getElementById("btn-delete").onclick = function () {
   selectedEventId = null;
 };
 
-function startEdit(ev) {
-  editingId = ev.id;
-  document.getElementById("event-ti
+function saveEdit() {
+  if (!selectedKey || editingId === null) return;
+  const title = document.getElementById("event-title").value.trim();
+  const time = document.getElementById("event-time").value;
+  const note = document.getElementById("event-note").value.trim();
+  const remind = document.getElementById("event-remind").value;
+  if (title === "") { alert("Please type a title for the event."); return; }
+  if (remind !== "" && time === "") { alert("Pick a time if you want a reminder."); return; }
+  const ev = (events[selectedKey] || []).find(function (e) { return e.id === editingId; });
+  if (ev) {
+    ev.title = title; ev.time = time; ev.note = note; ev.remind = remind; ev.notified = false;
+    saveEvents(events);
+  }
+  cancelEdit();
+  showEvents();
+  drawMonth();
+}
+document.getElementById("btn-save-edit").onclick = saveEdit;
+document.getElementById("btn-add-event").onclick = addEvent;
+
+function deleteEvent(id) {
+  events[selectedKey] = (events[selectedKey] || []).filter(function (ev) { return ev.id !== id; });
+  if (events[selectedKey].length === 0) delete events[selectedKey];
+  saveEvents(events);
+  showEvents();
+  drawMonth();
+}
+
+// Date picker inside the Events pop-up
+document.getElementById("event-date").addEventListener("change", function () {
+  if (!this.value) return;
+  const p = this.value.split("-");
+  viewYear = Number(p[0]);
+  viewMonth = Number(p[1]) - 1;
+  selectDay(viewYear, viewMonth, Number(p[2]));
+});
+
+// Event search
+document.getElementById("event-search").oninput = function () {
+  const box = document.getElementById("search-results");
+  box.innerHTML = "";
+  const q = this.value.trim().toLowerCase();
+  if (q === "") return;
+  const found = [];
+  for (const key in events) {
+    events[key].forEach(function (ev) {
+      const hay = (ev.title + " " + (ev.note || "")).toLowerCase();
+      if (hay.indexOf(q) !== -1) found.push({ key: key, ev: ev });
+    });
+  }
+  found.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
+  if (found.length === 0) { box.textContent = "No events found."; return; }
+  found.forEach(function (item) {
+    const row = document.createElement("div");
+    row.className = "event-item";
+    row.textContent = item.key + "  " + (item.ev.time ? item.ev.time + "  " : "") + item.ev.title;
+    row.onclick = function () {
+      const p = item.key.split("-");
+      viewYear = Number(p[0]);
+      viewMonth = Number(p[1]) - 1;
+      selectDay(viewYear, viewMonth, Number(p[2]));
+    };
+    box.appendChild(row);
+  });
+};
+
+// Events button opens the pop-up
+document.getElementById("btn-events").onclick = function () {
+  document.getElementById("event-panel").style.display = "block";
+};
+
+// ---------- HOLIDAYS (saved on the device, one fetch per year per country) ----------
+const intlDays = {
+  "02-14": "notable", "10-31": "notable", "12-24": "notable", "12-31": "notable",
+  "03-08": "intl", "03-22": "intl", "04-22": "intl", "06-05": "intl", "06-21": "intl",
+  "07-18": "intl", "08-12": "intl", "10-16": "intl", "12-01": "intl", "12-10": "intl"
+};
+const intlNames = {
+  "02-14": "Valentine's Day", "10-31": "Halloween", "12-24": "Christmas Eve", "12-31": "New Year's Eve",
+  "03-08": "International Women's Day", "03-22": "World Water Day", "04-22": "Earth Day",
+  "06-05": "World Environment Day", "06-21": "International Day of Yoga", "07-18": "Nelson Mandela Day",
+  "08-12": "International Youth Day", "10-16": "World Food Day", "12-01": "World AIDS Day",
+  "12-10": "Human Rights Day (International)"
+};
+
+let holidayCache = {};
+async function loadHolidays() {
+  const year = viewYear;
+  const country = settings.holidayCountry || "ZA";
+  const cacheKey = "holidays-" + country + "-" + year;
+  try {
+    holidayCache = JSON.parse(localStorage.getItem(cacheKey)) || null;
+  } catch (error) { holidayCache = null; }
+  if (!holidayCache) {
+    try {
+      const r = await fetch("https://date.nager.at/api/v3/PublicHolidays/" + year + "/" + country);
+      const list = await r.json();
+      holidayCache = {};
+      list.forEach(function (h) { holidayCache[h.date] = h.localName; });
+      try { localStorage.setItem(cacheKey, JSON.stringify(holidayCache)); } catch (error) {}
+    } catch (error) {
+      holidayCache = {};
+    }
+  }
+  drawMonth();
+}
+
+// Xhosa New Year: Sun's position estimate (southern hemisphere)
+const XHOSA_NEW_YEAR_TARGET = 72;
+const XHOSA_NEW_YEAR_OFFSET = 0;
+function sunLongitude(date) {
+  const n = date.getTime() / 86400000 - 10957.5;
+  const L = 280.46 + 0.9856474 * n;
+  const g = (357.528 + 0.9856003 * n) * Math.PI / 180;
+  const lam = L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g);
+  return ((lam % 360) + 360) % 360;
+}
+function xhosaNewYearKey(year) {
+  for (let day = 0; day < 90; day++) {
+    const d = new Date(Date.UTC(year, 4, 1, 12) + day * 86400000);
+    if (sunLongitude(d) >= XHOSA_NEW_YEAR_TARGET) {
+      const s = new Date(d.getTime() + XHOSA_NEW_YEAR_OFFSET * 86400000);
+      return s.getUTCFullYear() + "-" + String(s.getUTCMonth() + 1).padStart(2, "0") +
+        "-" + String(s.getUTCDate()).padStart(2, "0");
+    }
+  }
+  return null;
+}
+
+// ---------- MONTH GRID ----------
+function drawMonth() {
+  document.getElementById("month-title").textContent =
+    monthSymbols[viewMonth] + " " + monthNames[viewMonth] + " " + viewYear;
+  document.getElementById("month-custom").textContent = customMonths[viewMonth];
+  document.getElementById("month-meaning").textContent = customMeanings[viewMonth];
+  document.documentElement.style.setProperty("--accent", monthColors[viewMonth]);
+  updateSeason();
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (let i = 0; i < 7; i++) {
+    const h = document.createElement("div");
+    h.className = "head";
+    h.innerHTML = dayNames[i] + "<small>" + customDays[i] + "</small>";
+    grid.appendChild(h);
+  }
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
+
+  const xhosaKey = xhosaNewYearKey(viewYear);
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = dateKey(viewYear, viewMonth, d);
+    const mmdd = key.slice(5);
+    const isToday = d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear();
+    const holidayName = holidayCache[key];
+    const intlType = intlDays[mmdd];
+
+    let cls = "day";
+    if (isToday) cls += " today";
+    if (holidayName) cls += " holiday";
+    if (key === selectedKey) cls += " selected";
+
+    const cell = document.createElement("div");
+    cell.className = cls;
+    cell.innerHTML = d + (isToday ? "<div class='moon'>" + moonIcon(viewYear, viewMonth, d) + "</div>" : "");
+
+    if (events[key] && events[key].length > 0) {
+      const dot = document.createElement("div");
+      dot.className = "has-event";
+      cell.appendChild(dot);
+    }
+    if (holidayName) {
+      const dot = document.createElement("div");
+      dot.className = "holiday-dot";
+      cell.appendChild(dot);
+    } else if (intlType === "intl") {
+      const dot = document.createElement("div");
+      dot.className = "intl-dot";
+      cell.appendChild(dot);
+    } else if (intlType === "notable") {
+      const dot = document.createElement("div");
+      dot.className = "notable-dot";
+      cell.appendChild(dot);
+    }
+    if (key === xhosaKey) {
+      const dot = document.createElement("div");
+      dot.className = "cultural-dot";
+      dot.title = "Southern Hemisphere New Year (Isilimela estimate)";
+      cell.appendChild(dot);
+    }
+
+    cell.onclick = function () { handleDayTap(key, d, holidayName, intlType, key === xhosaKey); };
+    grid.appendChild(cell);
+  }
+}
+
+// Quick view: days with events, holidays or cultural days show a balloon
+function handleDayTap(key, d, holidayName, intlType, isXhosa) {
+  const hasEvents = events[key] && events[key].length > 0;
+  if (!hasEvents && !holidayName && !intlType && !isXhosa) {
+    selectedKey = key;
+    drawMonth();
+    return;
+  }
+  const pop = document.getElementById("quick-popup");
+  pop.innerHTML = "";
+  const h = document.createElement("h3");
+  h.textContent = d + " " + customMonths[viewMonth] + " " + viewYear;
+  pop.appendChild(h);
+
+  function addLine(text) {
+    const row = document.createElement("div");
+    row.style.margin = "8px 0";
+    row.textContent = text;
+    pop.appendChild(row);
+  }
+
+  if (holidayName) addLine("🟥 Public holiday: " + holidayName);
+  if (intlType === "intl") addLine("🟦 International day: " + intlNames[key.slice(5)]);
+  if (intlType === "notable") addLine("⚪ Notable day (still a working day): " + intlNames[key.slice(5)]);
+   if (isXhosa) addLine("🟪 Southern Hemisphere New Year (Isilimela estimate)");
+
+  (events[key] || []).slice().sort(function (a, b) {
+    return (a.time || "99:99") < (b.time || "99:99") ? -1 : 1;
+  }).forEach(function (ev) {
+    addLine("📝 " + (ev.time ? ev.time + "  " : "") + ev.title);
+  });
+
+  const close = document.createElement("button");
+  close.textContent = "Close";
+  close.onclick = function () { pop.style.display = "none"; };
+  pop.appendChild(close);
+  pop.style.display = "block";
+}
+
+document.getElementById("prev").onclick = function () {
+  viewMonth--;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  loadHolidays();
+  drawMonth();
+};
+document.getElementById("next").onclick = function () {
+  viewMonth++;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  loadHolidays();
+  drawMonth();
+};
+
+loadHolidays();
+drawMonth();
