@@ -164,6 +164,11 @@
   <div id="meaning-popup" class="pop"></div>
   <div id="quick-popup" class="pop"></div>
 
+    window.onerror = function (msg, src, line) {
+      var box = document.getElementById("quick-popup");
+      box.innerHTML = "<h3>Error</h3><div>" + msg + " (line " + line + ")</div><button onclick=\"this.parentNode.style.display='none'\">Close</button>";
+      box.style.display = "block";
+    };
   <script>
     function openSub(hide, show) {
       document.getElementById(hide).style.display = "none";
@@ -175,4 +180,4 @@
   </script>
   <script src="script.js"></script>
 </body>
-</html>
+</html></html>
