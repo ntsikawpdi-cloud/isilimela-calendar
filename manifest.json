@@ -1,11 +1,16 @@
 {
   "name": "Isilimela Calendar",
   "short_name": "Isilimela",
+  "description": "A free seasons calendar with moon phases, holidays and events, built on the Southern Hemisphere year.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f0f4f8",
   "theme_color": "#2563eb",
+  "categories": ["lifestyle", "utilities"],
   "icons": [
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
