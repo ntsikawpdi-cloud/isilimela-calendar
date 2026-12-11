@@ -3,14 +3,7 @@
 
 body {
   font-family: Arial, sans-serif; background: #f0f4f8;
-  padding: 20px; position: relative;
-}
-
-#season-mark {
-  position: fixed; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 280px; opacity: 0.2;
-  pointer-events: none; z-index: -1;
+  padding: 20px; position: relative; max-width: 440px; margin: 0 auto;
 }
 
 button {
@@ -21,9 +14,8 @@ button {
 
 /* ===== WIDGET ===== */
 #today-widget {
-  position: relative; z-index: 0; max-width: 420px;
-  color: white; padding: 20px; border-radius: 12px;
-  text-align: center; margin-bottom: 20px; background: none;
+  position: relative; z-index: 0; color: white; padding: 20px;
+  border-radius: 12px; text-align: center; margin-bottom: 20px; background: none;
 }
 #today-widget::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
@@ -43,7 +35,7 @@ button {
   font-size: 20px; line-height: 40px; border-radius: 50%;
   background: var(--accent); color: white; opacity: 0.5;
 }
-#btn-events { position: absolute; top: 10px; left: 10px; font-size: 14px; line-height: 40px; }
+#btn-events { position: absolute; top: 10px; left: 10px; font-size: 14px; }
 #today-widget #btn-info {
   width: 26px; height: 26px; min-width: 26px; padding: 0; margin: 0 0 0 6px;
   border-radius: 50%; border: 1px solid white;
@@ -53,14 +45,21 @@ button {
 }
 
 /* ===== NAV AND MONTH ===== */
-#nav { max-width: 420px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; text-align: center; }
+#nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; text-align: center; }
 #nav button { opacity: 0.5; }
 #nav small { display: block; color: #555; }
 #nav #month-custom { font-weight: bold; color: var(--accent); }
 #month-meaning { font-size: 12px; font-style: italic; max-width: 220px; cursor: pointer; text-decoration: underline dotted; }
 
-/* ===== GRID ===== */
-#grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 420px; }
+/* ===== GRID WITH WATERMARK BEHIND THE DATES ONLY ===== */
+#grid-wrap { position: relative; }
+#grid-wrap #season-mark {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 260px; opacity: 0.2;
+  pointer-events: none; z-index: -1;
+}
+#grid { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .head { text-align: center; font-weight: bold; font-size: 12px; }
 .head small { display: block; font-weight: normal; color: #555; font-size: 9px; overflow-wrap: anywhere; }
 .day {
@@ -87,13 +86,11 @@ button {
   width: 88%; max-width: 380px; box-sizing: border-box;
   background: white; border: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
   border-radius: 16px; padding: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-  font-size: 15px; line-height: 1.5; overflow-y: auto; max-height: 80%;
-  z-index: 100;
+  font-size: 15px; line-height: 1.5; overflow-y: auto; max-height: 80%; z-index: 100;
 }
 #settings-popup, #meaning-popup, #quick-popup { top: 12%; }
 #time-popup, #places-popup { top: 10%; z-index: 101; }
-#event-panel { top: 6%; max-width: 420px; z-index: 102; }
-#event-panel { max-height: 86%; }
+#event-panel { top: 6%; max-width: 420px; max-height: 86%; z-index: 102; }
 
 .pop h3 { margin: 0 0 10px 0; color: var(--accent); }
 .pop label { display: block; margin: 8px 0; color: #333; }
@@ -132,7 +129,6 @@ button {
   background: var(--btn, var(--accent)); opacity: 0.5; border-radius: 8px; z-index: -1;
 }
 .pop button.btn-alt { --btn: #64748b; }
-.pop button#btn-clear-home { --btn: #64748b; }
 #event-panel > button:first-child { display: block; margin: 0 0 10px auto; }
 .pop-sub { font-style: italic; color: #666; margin-bottom: 10px; }
 
@@ -145,39 +141,4 @@ button {
 .event-item .ev-note { font-size: 13px; color: #555; margin-top: 2px; }
 #shared-buttons { margin: 8px 0; }
 #shared-buttons button { font-size: 14px; padding: 6px 12px; margin-right: 6px; }
-.event-item { opacity: 0.5; }
-#search-results .event-item { cursor: pointer; }
-/* Fit the page to the phone screen */
-body { max-width: 440px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
-#today-widget, #grid, #nav { max-width: 100%; }
-
-/* Watermark stays behind the calendar on every screen size */
-body { position: relative; }
-#season-mark {
-  position: absolute; top: 55%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 280px; opacity: 0.2;
-  pointer-events: none; z-index: -1;
-}
-#cal-wrap { position: relative; max-width: 440px; margin: 0 auto; }
-#season-mark {
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 280px; opacity: 0.2;
-  pointer-events: none; z-index: -1;
-}
-
-/* Sun sits behind the calendar grid */
-#cal-wrap #season-mark {
-  top: 40%;
-  font-size: 260px;
-}
-
-/* Watermark sits behind the day grid only, not the widget */
-#grid-wrap { position: relative; }
-#cal-wrap #grid-wrap #season-mark {
-  position: absolute; top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 260px; opacity: 0.2;
-  pointer-events: none; z-index: -1;
-}
+#search-results .event-item { cursor: pointer; opacity: 1; }
