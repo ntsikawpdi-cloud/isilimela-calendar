@@ -166,3 +166,18 @@ body { position: relative; }
   font-size: 280px; opacity: 0.2;
   pointer-events: none; z-index: -1;
 }
+
+/* Sun sits behind the calendar grid */
+#cal-wrap #season-mark {
+  top: 40%;
+  font-size: 260px;
+}
+
+/* Watermark sits behind the day grid only, not the widget */
+#grid-wrap { position: relative; }
+#cal-wrap #grid-wrap #season-mark {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 260px; opacity: 0.2;
+  pointer-events: none; z-index: -1;
+}

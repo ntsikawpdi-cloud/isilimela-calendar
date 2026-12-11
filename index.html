@@ -8,37 +8,41 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-
   <h1>My Calendar</h1>
-  <div id="cal-wrap">
-  <div id="season-mark"></div>.
-  <div id="today-widget">
-    <button id="btn-events" title="Events">🔎📅</button>
-    <div id="w-controls">
-      <button id="btn-settings" title="Settings">⚙️</button>
-    </div>
-    <div id="w-time">--:--</div>
-    <div id="w-date"></div>
-    <div id="w-custom-row">
-      <span id="w-custom"></span>
-      <button id="btn-info" title="Month info">i</button>
-    </div>
-    <div id="w-moon"></div>
-    <div id="w-weather">Loading weather...</div>
-    <div id="w-weather2"></div>
-     <div id="w-msg" style="display:none"></div>
-  </div>
 
-  <div id="nav">
-    <button id="prev">&lt;</button>
-    <div>
-      <strong id="month-title"></strong>
-      <small id="month-custom"></small>
-      <small id="month-meaning"></small>
+  <div id="cal-wrap">
+    
+
+    <div id="today-widget">
+      <button id="btn-events" title="Events">🔎📅</button>
+      <div id="w-controls">
+        <button id="btn-settings" title="Settings">⚙️</button>
+      </div>
+      <div id="w-time">--:--</div>
+      <div id="w-date"></div>
+      <div id="w-custom-row">
+        <span id="w-custom"></span>
+        <button id="btn-info" title="Month info">i</button>
+      </div>
+      <div id="w-moon"></div>
+      <div id="w-weather">Loading weather...</div>
+      <div id="w-weather2"></div>
     </div>
-    <button id="next">&gt;</button>
+
+    <div id="nav">
+      <button id="prev">&lt;</button>
+      <div>
+        <strong id="month-title"></strong>
+        <small id="month-custom"></small>
+        <small id="month-meaning"></small>
+      </div>
+      <button id="next">&gt;</button>
+    </div>
+       <div id="grid-wrap">
+      <div id="season-mark"></div>
+      <div id="grid"></div>
+    </div>
   </div>
-  <div id="grid"></div>
 
   <!-- EVENTS POP-UP -->
   <div id="event-panel" class="pop">
@@ -52,7 +56,6 @@
       <button id="btn-edit">Edit</button>
       <button id="btn-delete">Delete</button>
     </div>
-
     <div id="event-form" style="display:none">
       <input id="event-title" type="text" placeholder="Event title">
       <input id="event-time" type="time">
@@ -167,7 +170,6 @@
   <div id="meaning-popup" class="pop"></div>
   <div id="quick-popup" class="pop"></div>
 
-  
   <script>
     function openSub(hide, show) {
       document.getElementById(hide).style.display = "none";
@@ -176,27 +178,12 @@
     function closePop(id) {
       document.getElementById(id).style.display = "none";
     }
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js");
+      });
+    }
   </script>
   <script src="script.js"></script>
-    <script>
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-    </script>
-
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .then(registration => {
-        console.log('Service Worker registered:', registration.scope);
-      })
-      .catch(error => {
-        console.log('Service Worker registration failed:', error);
-      });
-  });
-}
-</script>
-</body>
-</html>
-
 </body>
 </html>
