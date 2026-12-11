@@ -1,0 +1,9 @@
+{
+  "name": "Isilimela Calendar",
+  "short_name": "Isilimela",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#2563eb",
+  "icons": []
+}
