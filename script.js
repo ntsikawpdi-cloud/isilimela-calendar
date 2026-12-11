@@ -667,8 +667,8 @@ function drawMonth() {
     h.className = "head";
     h.innerHTML = dayNames[i] + "<small>" + customDays[i] + "</small>";
     grid.appendChild(h);
-   }
-    
+  }
+
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
