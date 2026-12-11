@@ -147,7 +147,15 @@ button {
 #shared-buttons button { font-size: 14px; padding: 6px 12px; margin-right: 6px; }
 .event-item { opacity: 0.5; }
 #search-results .event-item { cursor: pointer; }
-
 /* Fit the page to the phone screen */
 body { max-width: 440px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
 #today-widget, #grid, #nav { max-width: 100%; }
+
+/* Watermark stays behind the calendar on every screen size */
+body { position: relative; }
+#season-mark {
+  position: absolute; top: 55%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 280px; opacity: 0.2;
+  pointer-events: none; z-index: -1;
+}
