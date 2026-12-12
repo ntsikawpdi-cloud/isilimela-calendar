@@ -142,3 +142,6 @@ button {
 #shared-buttons { margin: 8px 0; }
 #shared-buttons button { font-size: 14px; padding: 6px 12px; margin-right: 6px; }
 #search-results .event-item { cursor: pointer; opacity: 1; }
+
+/* Pull the watermark up behind the date grid */
+#grid-wrap #season-mark { top: 35%; }
