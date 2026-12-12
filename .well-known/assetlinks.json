@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ntsikawpdi_cloud.twa",
+      "sha256_cert_fingerprints": [
+        "20:FA:CD:A7:16:5B:D8:B2:69:D0:EF:10:7C:FE:E1:6C:BB:67:F2:CC:E6:C8:43:4E:1E:F7:7B:1E:2C:A4:11:70"
+      ]
+    }
+  }
+]
