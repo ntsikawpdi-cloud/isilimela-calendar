@@ -145,3 +145,13 @@ button {
 
 /* Pull the watermark up behind the date grid */
 #grid-wrap #season-mark { top: 35%; }
+
+/* Watermark: force it behind the date grid */
+#grid-wrap { position: relative !important; }
+#grid-wrap #season-mark {
+  position: absolute !important;
+  top: 45% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: -1 !important;
+}
